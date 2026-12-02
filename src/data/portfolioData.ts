@@ -49,6 +49,8 @@ export interface SkillCategory {
   skills: { name: string; level: "Advanced" | "Proficient" | "Familiar" }[];
 }
 
+const CURRENT_CGPA = "8.23";
+
 export const PERSONAL_INFO = {
   name: "Dhruv Panwar",
   role: "Full-Stack Engineer & AI Systems Developer",
@@ -58,7 +60,8 @@ export const PERSONAL_INFO = {
   location: "Vellore / Ahmedabad, India",
   college: "Vellore Institute of Technology (VIT)",
   degree: "B.Tech in Computer Science Engineering (E-Commerce Technology)",
-  cgpa: "8.16 / 10",
+  cgpa: `${CURRENT_CGPA} / 10`,
+  cgpaValue: CURRENT_CGPA,
   graduationYear: "2027",
   github: "https://github.com/Dhruv-Panwar042",
   linkedin: "https://www.linkedin.com/in/dhruv-panwar-159b08289/",
@@ -73,7 +76,7 @@ export const QUICK_STATS = [
   { label: "Deployed Systems", value: "3+", subtext: "Live on Vercel & Render" },
   { label: "Memory Optimization", value: "53%", subtext: "RAM slashed in vector search" },
   { label: "Payload Reduction", value: "97%", subtext: "Client-side canvas compression" },
-  { label: "Academic CGPA", value: "8.16", subtext: "VIT Computer Science (2027)" }
+  { label: "Academic CGPA", value: CURRENT_CGPA, subtext: "VIT Computer Science (2027)" }
 ];
 
 export const PROJECTS: Project[] = [
@@ -294,7 +297,7 @@ export const EDUCATION_DATA: Education[] = [
     institution: "Vellore Institute of Technology (VIT)",
     degree: "B.Tech in Computer Science Engineering (E-Commerce Technology)",
     duration: "2023 – 2027",
-    grade: "CGPA: 8.16 / 10",
+    grade: `CGPA: ${CURRENT_CGPA} / 10`,
     location: "Vellore, Tamil Nadu",
     details: "Core Coursework: Data Structures & Algorithms, Object-Oriented Programming, Operating Systems, Database Management Systems, Computer Networks, Software Engineering, Cloud Computing."
   },

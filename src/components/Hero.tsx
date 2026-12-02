@@ -34,7 +34,7 @@ export default function Hero() {
   const copyJsonToClipboard = () => {
     const jsonStr = JSON.stringify({
       name: PERSONAL_INFO.name,
-      education: "B.Tech CSE @ VIT (8.16 CGPA)",
+      education: `B.Tech CSE @ VIT (${PERSONAL_INFO.cgpaValue} CGPA)`,
       targetRoles: ["Full-Stack SDE", "Backend Engineer", "AI Systems Developer"],
       dsaProblemsSolved: "400+ (LeetCode 400+, Codeforces)",
       keyWins: {
@@ -128,7 +128,7 @@ export default function Hero() {
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-medium rounded-lg bg-white border border-slate-200 text-slate-800 shadow-xs hover:border-slate-400 transition-colors">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                8.16 CGPA • VIT Vellore
+                {PERSONAL_INFO.cgpaValue} CGPA • VIT Vellore
               </span>
             </div>
 
@@ -260,7 +260,7 @@ export default function Hero() {
                         <span className="text-purple-400">name:</span> <span className="text-emerald-300">&quot;Dhruv Panwar&quot;</span>,
                       </p>
                       <p>
-                        <span className="text-purple-400">education:</span> <span className="text-emerald-300">&quot;B.Tech CSE @ VIT (8.16 CGPA)&quot;</span>,
+                        <span className="text-purple-400">education:</span> <span className="text-emerald-300">&quot;B.Tech CSE @ VIT ({PERSONAL_INFO.cgpaValue} CGPA)&quot;</span>,
                       </p>
                       <p>
                         <span className="text-purple-400">targetRoles:</span> [
