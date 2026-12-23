@@ -12,7 +12,7 @@ import {
   FileText,
 } from "lucide-react";
 import { GithubIcon } from "./Icons";
-import { PERSONAL_INFO } from "@/data/portfolioData";
+import { PERSONAL_INFO, DSA_HIGHLIGHTS } from "@/data/portfolioData";
 
 interface DockItem {
   label: string;
@@ -25,7 +25,7 @@ interface DockItem {
 const DOCK_ITEMS: DockItem[] = [
   { label: "CORE_SYS", href: "#hero", icon: <Terminal className="h-4 w-4" /> },
   { label: "PROJECTS", href: "#projects", icon: <Layers className="h-4 w-4" /> },
-  { label: "DSA_400+", href: "#dsa", icon: <Code2 className="h-4 w-4" /> },
+  { label: `DSA_${DSA_HIGHLIGHTS.totalSolved}`, href: "#dsa", icon: <Code2 className="h-4 w-4" /> },
   { label: "EXPERIENCE", href: "#experience", icon: <Briefcase className="h-4 w-4" /> },
   { label: "SKILLS", href: "#skills", icon: <Cpu className="h-4 w-4" /> },
   { label: "CONTACT", href: "#contact", icon: <Mail className="h-4 w-4" /> },

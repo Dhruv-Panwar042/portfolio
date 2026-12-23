@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   title: "Dhruv Panwar | Full-Stack Engineer & AI Systems Developer",
   description:
-    "Portfolio of Dhruv Panwar — Final Year B.Tech CSE at Vellore Institute of Technology (VIT). Production full-stack systems, RAG microservices, low-latency computer vision, and competitive programming (400+ problems).",
+    "Portfolio of Dhruv Panwar — Final Year B.Tech CSE at Vellore Institute of Technology (VIT). Production full-stack systems, RAG microservices, low-latency computer vision, and competitive programming (500+ problems).",
   keywords: [
     "Dhruv Panwar",
     "Software Engineer",

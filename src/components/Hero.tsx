@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Terminal, Cpu, Scan, FileText } from "lucide-react";
 import { CyberWindow, GlitchText } from "./CyberWidgets";
-import { PERSONAL_INFO } from "@/data/portfolioData";
+import { PERSONAL_INFO, DSA_HIGHLIGHTS } from "@/data/portfolioData";
 
 const RAG_LOGS = [
   "[INFO] RAG pipeline online • FastAPI + FAISS + ONNX",
@@ -15,7 +15,12 @@ const RAG_LOGS = [
 ];
 
 const DIAL_MODES = [
-  { label: "DIFFICULTY", stat: "400+ DSA", sub: "LEETCODE • CODEFORCES • C++", angle: -35 },
+  {
+    label: "DIFFICULTY",
+    stat: `${DSA_HIGHLIGHTS.totalSolved} DSA`,
+    sub: "LEETCODE • CODEFORCES • C++",
+    angle: -35,
+  },
   {
     label: "ACADEMICS",
     stat: `${PERSONAL_INFO.cgpaValue} CGPA`,

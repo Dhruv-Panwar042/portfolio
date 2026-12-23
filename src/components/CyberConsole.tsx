@@ -398,7 +398,7 @@ export default function CyberConsole() {
               </p>
               <p>
                 <span className="text-[#ff5973]">dsaSolved:</span>{" "}
-                <span className="text-[#ffb000] font-bold">400</span>,{" "}
+                <span className="text-[#ffb000] font-bold">{DSA_HIGHLIGHTS.solvedCount}</span>,{" "}
                 <span className="text-slate-500">
                   {`// ${DSA_HIGHLIGHTS.totalSolved} across LeetCode & Codeforces`}
                 </span>

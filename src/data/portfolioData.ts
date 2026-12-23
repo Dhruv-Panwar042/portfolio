@@ -50,6 +50,8 @@ export interface SkillCategory {
 }
 
 const CURRENT_CGPA = "8.23";
+const DSA_SOLVED_COUNT = 500;
+const DSA_SOLVED_LABEL = `${DSA_SOLVED_COUNT}+`;
 
 export const PERSONAL_INFO = {
   name: "Dhruv Panwar",
@@ -72,7 +74,7 @@ export const PERSONAL_INFO = {
 };
 
 export const QUICK_STATS = [
-  { label: "DSA Problems Solved", value: "400+", subtext: "LeetCode & Codeforces" },
+  { label: "DSA Problems Solved", value: DSA_SOLVED_LABEL, subtext: "LeetCode & Codeforces" },
   { label: "Deployed Systems", value: "3+", subtext: "Live on Vercel & Render" },
   { label: "Memory Optimization", value: "53%", subtext: "RAM slashed in vector search" },
   { label: "Payload Reduction", value: "97%", subtext: "Client-side canvas compression" },
@@ -398,9 +400,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 ];
 
 export const DSA_HIGHLIGHTS = {
-  totalSolved: "400+",
+  solvedCount: DSA_SOLVED_COUNT,
+  totalSolved: DSA_SOLVED_LABEL,
   platforms: [
-    { name: "LeetCode", solved: "400+", profileUrl: "https://leetcode.com/u/DhruvPanwar", focus: "Graphs, DP, Trees, Two Pointers" },
+    { name: "LeetCode", solved: DSA_SOLVED_LABEL, profileUrl: "https://leetcode.com/u/DhruvPanwar", focus: "Graphs, DP, Trees, Two Pointers" },
     { name: "Codeforces", solved: "87+", profileUrl: "https://codeforces.com/profile/dhruvspanwar12", focus: "Contest Problem Solving & Speed" },
     { name: "CodeChef", solved: "Active", profileUrl: "https://leetcode.com/u/DhruvPanwar", focus: "Algorithmic Challenges" }
   ],
