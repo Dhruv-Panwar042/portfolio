@@ -1,83 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { DSA_HIGHLIGHTS } from "@/data/portfolioData";
 import {
   Code2,
   ExternalLink,
   Trophy,
-  Terminal,
   CheckCircle2,
   Flame,
   Cpu,
-  Copy,
-  Check,
 } from "lucide-react";
 import { CyberWindow, ScrollReveal } from "./CyberWidgets";
+import CyberConsole from "./CyberConsole";
 
 export default function DSASection() {
-  const [activeCodeTab, setActiveCodeTab] = useState<
-    "binarySearch" | "graphTraversal" | "dynamicProg"
-  >("binarySearch");
-  const [copiedCode, setCopiedCode] = useState(false);
-
-  const codeSnippets = {
-    binarySearch: `// Monotonic Predicate Binary Search Pattern (C++)
-int lowerBoundSearch(const vector<int>& nums, int target) {
-    int left = 0, right = nums.size() - 1;
-    int ans = nums.size();
-    while (left <= right) {
-        int mid = left + (right - left) / 2; // Prevent 32-bit overflow
-        if (nums[mid] >= target) {
-            ans = mid;        // Feasible space: record and search left
-            right = mid - 1;
-        } else {
-            left = mid + 1;
-        }
-    }
-    return ans;
-}`,
-    graphTraversal: `// Shortest Path via Dijkstra with Min-Heap (C++)
-vector<int> dijkstra(int n, const vector<vector<pair<int, int>>>& adj, int src) {
-    vector<int> dist(n, 1e9);
-    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> pq;
-    dist[src] = 0;
-    pq.push({0, src});
-
-    while (!pq.empty()) {
-        auto [d, u] = pq.top();
-        pq.pop();
-        if (d > dist[u]) continue; // Lazy deletion / prune stale nodes
-
-        for (auto& [v, weight] : adj[u]) {
-            if (dist[u] + weight < dist[v]) {
-                dist[v] = dist[u] + weight;
-                pq.push({dist[v], v});
-            }
-        }
-    }
-    return dist;
-}`,
-    dynamicProg: `// Space-Optimized State Transition (C++)
-int maxProfitKnapsack(int W, const vector<int>& wt, const vector<int>& val) {
-    int n = wt.size();
-    vector<int> dp(W + 1, 0); // O(W) auxiliary space instead of O(N*W)
-
-    for (int i = 0; i < n; i++) {
-        for (int w = W; w >= wt[i]; w--) { // Reverse iteration prevents re-computation
-            dp[w] = max(dp[w], val[i] + dp[w - wt[i]]);
-        }
-    }
-    return dp[W];
-}`,
-  };
-
-  const copySnippet = () => {
-    navigator.clipboard.writeText(codeSnippets[activeCodeTab]);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
-
   const leetCodeStat = DSA_HIGHLIGHTS.platforms[0];
   const codeforcesStat = DSA_HIGHLIGHTS.platforms[1];
 
@@ -233,85 +169,9 @@ int maxProfitKnapsack(int W, const vector<int>& wt, const vector<int>& val) {
           </div>
         </ScrollReveal>
 
-        {/* Code Inspection & Algorithmic Patterns View */}
+        {/* Interactive DHRUV.OS Terminal Console */}
         <ScrollReveal delay={0.14}>
-          <CyberWindow
-            title="TERM // ALGORITHMIC_PATTERNS.CPP"
-            badge="STANDARD STL"
-            accent="crimson"
-          >
-            <div className="flex flex-wrap items-center justify-between px-5 py-3.5 bg-[#0d0b10] border-b border-[#ff2a4b]/20 gap-4">
-              <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-                <Terminal className="w-4 h-4 text-[#ff2a4b]" />
-                <span className="font-bold text-slate-100">Algorithmic Templates</span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1 p-1 rounded-lg bg-[#08070a] border border-[#ff2a4b]/25 text-xs font-mono">
-                  <button
-                    type="button"
-                    onClick={() => setActiveCodeTab("binarySearch")}
-                    className={`px-3 py-1 rounded transition-colors ${
-                      activeCodeTab === "binarySearch"
-                        ? "bg-[#ffb000] text-[#08070a] font-bold"
-                        : "text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    Binary Search
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveCodeTab("graphTraversal")}
-                    className={`px-3 py-1 rounded transition-colors ${
-                      activeCodeTab === "graphTraversal"
-                        ? "bg-[#ffb000] text-[#08070a] font-bold"
-                        : "text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    Dijkstra
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveCodeTab("dynamicProg")}
-                    className={`px-3 py-1 rounded transition-colors ${
-                      activeCodeTab === "dynamicProg"
-                        ? "bg-[#ffb000] text-[#08070a] font-bold"
-                        : "text-slate-400 hover:text-white"
-                    }`}
-                  >
-                    Space-Optimized DP
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={copySnippet}
-                  className="p-2 rounded-lg border border-[#ff2a4b]/30 bg-[#120f16] hover:border-[#ffb000] text-slate-300 hover:text-[#ffb000] transition-colors"
-                  title="Copy code template"
-                >
-                  {copiedCode ? (
-                    <Check className="w-4 h-4 text-[#ffb000]" />
-                  ) : (
-                    <Copy className="w-4 h-4" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div className="p-6 bg-[#08070a]/95 overflow-x-auto font-mono text-xs text-slate-200 leading-relaxed">
-              <pre>
-                <code>{codeSnippets[activeCodeTab]}</code>
-              </pre>
-            </div>
-
-            <div className="px-6 py-3 bg-[#0e0c12] border-t border-[#ff2a4b]/20 text-[11px] text-slate-400 font-mono flex flex-wrap items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 text-[#ffb000] font-bold">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#ff2a4b]" />
-                Verified Asymptotic Optimality
-              </span>
-              <span>Applied directly in system indexing &amp; graph traversal workflows</span>
-            </div>
-          </CyberWindow>
+          <CyberConsole />
         </ScrollReveal>
       </div>
     </section>
