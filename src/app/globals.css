@@ -1,92 +1,197 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-jakarta), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-space), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+
+  --color-cyber-bg: #08070a;
+  --color-cyber-panel: #110f14;
+  --color-cyber-crimson: #ff2a4b;
+  --color-cyber-amber: #ffb000;
+}
+
 :root {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-  
-  --bg-main: #f8fafc;
-  --bg-card: #ffffff;
-  --text-main: #0f172a;
-  --text-muted: #64748b;
-  --border-subtle: #e2e8f0;
+  --bg-main: #08070a;
+  --bg-panel: rgba(17, 15, 20, 0.84);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-crimson: #ff2a4b;
+  --accent-amber: #ffb000;
+  --border-hud: rgba(255, 42, 75, 0.24);
 }
 
 html {
   scroll-behavior: smooth;
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--bg-main);
+  color: var(--text-main);
   font-family: var(--font-sans);
   overflow-x: hidden;
-  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-position: 0 0;
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(255, 42, 75, 0.14), transparent 42%),
+    radial-gradient(circle at 86% 78%, rgba(255, 176, 0, 0.08), transparent 40%),
+    linear-gradient(to right, rgba(255, 42, 75, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 42, 75, 0.065) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+  background-attachment: fixed;
 }
 
-/* Headings font */
+/* Subtle CRT Scanline Overlay */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.18) 3px
+  );
+  opacity: 0.32;
+}
+
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
-/* Code blocks */
 code, pre, .font-mono {
   font-family: var(--font-mono);
 }
 
-/* Clean Professional Light Cards */
+/* Smoked-Glass Cyberdeck Window */
+.cyber-panel,
 .professional-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
-  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  background: linear-gradient(160deg, rgba(22, 18, 26, 0.9) 0%, rgba(11, 10, 14, 0.94) 100%);
+  border: 1px solid rgba(255, 42, 75, 0.24);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    0 16px 40px -16px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.cyber-panel:hover,
 .professional-card:hover {
-  border-color: #cbd5e1;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
+  border-color: rgba(255, 42, 75, 0.58);
+  box-shadow:
+    0 20px 44px -14px rgba(255, 42, 75, 0.2),
+    0 0 26px -8px rgba(255, 176, 0, 0.14),
+    inset 0 1px 0 0 rgba(255, 176, 0, 0.16);
+}
+
+/* Chamfered Amber Primary Button */
+.btn-cyber-amber {
+  background: linear-gradient(135deg, #ffb000 0%, #ff8a00 100%);
+  color: #08070a;
+  font-weight: 700;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  box-shadow: 0 0 22px rgba(255, 176, 0, 0.32);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-cyber-amber:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 0 30px rgba(255, 176, 0, 0.58);
   transform: translateY(-2px);
 }
 
-/* Clean Editorial Text Gradient */
-.text-gradient-charcoal {
-  background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+.btn-cyber-amber:active {
+  transform: translateY(0px) scale(0.98);
+}
+
+/* Outlined Crimson Secondary Button */
+.btn-cyber-crimson {
+  background: rgba(255, 42, 75, 0.08);
+  color: #ff5973;
+  border: 1px solid rgba(255, 42, 75, 0.55);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-cyber-crimson:hover {
+  background: rgba(255, 42, 75, 0.18);
+  border-color: #ff2a4b;
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(255, 42, 75, 0.35);
+  transform: translateY(-2px);
+}
+
+/* Luminous Crimson Text Accent */
+.text-gradient-crimson {
+  background: linear-gradient(135deg, #ff2a4b 0%, #ff5555 58%, #ffb000 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 18px rgba(255, 42, 75, 0.35));
 }
 
-/* Subtle Interactive Buttons */
-.btn-interaction {
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+/* Keyframes for HUD Animations */
+@keyframes scan-sweep {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
 }
 
-.btn-interaction:hover {
-  transform: translateY(-1.5px);
+@keyframes led-bounce {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
 }
 
-.btn-interaction:active {
-  transform: translateY(0.5px);
+@keyframes packet-flow {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-/* Custom Clean Scrollbar */
+.animate-scan-sweep {
+  animation: scan-sweep 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-packet-flow {
+  stroke-dasharray: 8 8;
+  animation: packet-flow 1.4s linear infinite;
+}
+
+/* Custom Tactical Scrollbar */
 ::-webkit-scrollbar {
-  width: 7px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #0b0a0e;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: rgba(255, 42, 75, 0.42);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #ff2a4b;
 }

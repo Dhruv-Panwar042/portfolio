@@ -2,198 +2,225 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+import { ExternalLink, Layers } from "lucide-react";
 import { PROJECTS, Project } from "@/data/portfolioData";
-import ArchitectureModal from "./ArchitectureModal";
-import { 
-  Layers, 
-  Sparkles, 
-  ArrowUpRight 
-} from "lucide-react";
 import { GithubIcon } from "./Icons";
+import { CyberWindow, ScrollReveal } from "./CyberWidgets";
+import ArchitectureModal from "./ArchitectureModal";
+
+type Category = "ALL" | "AI / RAG" | "VISION" | "FULL-STACK";
+
+const CATEGORIES: Category[] = ["ALL", "AI / RAG", "VISION", "FULL-STACK"];
+
+function getProjectTabCategory(project: Project): Exclude<Category, "ALL"> {
+  if (project.id === "visionmind-ai" || project.id === "smart-retail-ai") {
+    return "VISION";
+  }
+  if (project.id === "docuvault-ai" || project.id === "fact-knowledge-layer") {
+    return "AI / RAG";
+  }
+  return "FULL-STACK";
+}
 
 export default function ProjectsSection() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [selected, setSelected] = useState<Category>("ALL");
   const [activeProjectForModal, setActiveProjectForModal] = useState<Project | null>(null);
 
-  const categories = ["All", "Full-Stack", "AI & ML", "Systems"];
-
-  const filteredProjects = selectedCategory === "All"
-    ? PROJECTS
-    : PROJECTS.filter(p => p.category === selectedCategory);
+  const filtered =
+    selected === "ALL"
+      ? PROJECTS
+      : PROJECTS.filter((p) => getProjectTabCategory(p) === selected);
 
   return (
-    <section id="projects" className="py-24 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+    <section id="projects" className="mx-auto w-full max-w-7xl px-4 py-20 sm:px-6">
+      <ScrollReveal>
+        <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-slate-100 border border-slate-200 text-slate-800 text-xs font-mono font-bold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-slate-600" />
-              <span>Production Systems &amp; Microservices</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-display">
-              Featured Engineering Projects
+            <p className="font-mono text-xs tracking-[0.2em] text-[#ffb000]">
+              02 / DEPLOYED ARCHITECTURES
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-bold text-slate-100 sm:text-4xl">
+              Featured <span className="text-gradient-crimson">Systems</span>
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl font-sans">
-              Engineered with rigorous attention to <strong className="text-slate-900 font-semibold">concurrency safety</strong>, 
-              <strong className="text-slate-900 font-semibold"> RAM efficiency</strong>, and <strong className="text-slate-900 font-semibold">latency SLAs</strong>.
+            <p className="mt-2 max-w-2xl text-sm text-slate-400">
+              Engineered with strict guarantees around{" "}
+              <span className="text-slate-200 font-medium">concurrency safety</span>,{" "}
+              <span className="text-slate-200 font-medium">RAM efficiency</span>, and{" "}
+              <span className="text-slate-200 font-medium">latency SLAs</span>.
             </p>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex flex-wrap gap-1 p-1 rounded-xl bg-white border border-slate-200 shadow-xs self-start md:self-auto">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                  selectedCategory === cat
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          {/* Animated Category Filter Tabs */}
+          <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[#ff2a4b]/25 bg-[#100d14] p-1 self-start sm:self-auto">
+            {CATEGORIES.map((cat) => {
+              const active = selected === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelected(cat)}
+                  className={`relative rounded-md px-3 py-1.5 font-mono text-[11px] tracking-wider transition-colors ${
+                    active ? "text-[#08070a] font-bold" : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="projectFilterPill"
+                      transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                      className="absolute inset-0 rounded-md bg-[#ffb000] shadow-[0_0_16px_rgba(255,176,0,0.45)]"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
+      </ScrollReveal>
 
-        {/* Project Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {filteredProjects.map((project) => (
-            <div
-              key={project.id}
-              className="flex flex-col justify-between rounded-2xl bg-white border border-slate-200 shadow-xs hover:border-slate-400 hover:shadow-md transition-all duration-200 hover:-translate-y-1"
-            >
-              <div>
-                {/* Screenshot preview or visual banner */}
-                {project.screenshots && project.screenshots.length > 0 ? (
-                  <div className="relative w-full h-48 bg-slate-100 overflow-hidden rounded-t-2xl border-b border-slate-200 group">
-                    <Image
-                      src={project.screenshots[0]}
-                      alt={project.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover object-top opacity-95 group-hover:scale-105 transition-all duration-300"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-white/95 via-transparent to-transparent opacity-80" />
-                    
-                    {/* Category pill */}
-                    <div className="absolute top-3 left-3 flex items-center gap-2">
-                      <span className="px-2.5 py-1 text-[11px] font-mono font-semibold rounded-md bg-white/95 text-slate-800 border border-slate-200 shadow-xs backdrop-blur-md">
-                        {project.category}
-                      </span>
-                      {project.featured && (
-                        <span className="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-emerald-600 text-white shadow-xs">
-                          Deployed
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="p-6 pb-0 flex items-center justify-between">
-                    <span className="px-2.5 py-1 text-[11px] font-mono font-semibold rounded-md bg-slate-100 text-slate-800 border border-slate-200">
-                      {project.category}
-                    </span>
-                    {project.featured && (
-                      <span className="px-2 py-0.5 text-[10px] font-mono font-semibold rounded bg-emerald-600 text-white shadow-xs">
-                        Deployed
-                      </span>
-                    )}
-                  </div>
-                )}
+      <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <AnimatePresence mode="popLayout">
+          {filtered.map((project, idx) => {
+            const tabCategory = getProjectTabCategory(project);
+            const moduleCode = `MOD_0${idx + 1} // ${tabCategory}`;
+            const leadMetric = project.metrics[0]
+              ? `${project.metrics[0].label.toUpperCase()}: ${project.metrics[0].value}`
+              : project.category.toUpperCase();
 
-                {/* Card Content */}
-                <div className="p-6 space-y-4">
-                  <div>
-                    <h3 className="text-xl font-bold text-slate-900 transition-colors font-display leading-snug">
-                      {project.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 font-mono font-medium mt-1">
-                      {project.subtitle}
-                    </p>
-                  </div>
-
-                  <p className="text-slate-600 text-xs sm:text-sm leading-relaxed line-clamp-3 font-sans">
-                    {project.description}
-                  </p>
-
-                  {/* Key Metrics row */}
-                  <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center font-mono">
-                    {project.metrics.map((m, i) => (
-                      <div key={i} className="space-y-0.5">
-                        <div className="text-xs font-bold text-slate-900 truncate">
-                          {m.value}
+            return (
+              <motion.div
+                key={project.id}
+                layout
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.3, delay: idx * 0.04 }}
+              >
+                <CyberWindow
+                  title={moduleCode}
+                  badge={leadMetric}
+                  accent={project.featured ? "amber" : "crimson"}
+                  className="h-full"
+                >
+                  <div className="flex h-full flex-col justify-between">
+                    <div>
+                      {/* Screenshot Preview Strip if available */}
+                      {project.screenshots && project.screenshots.length > 0 && (
+                        <div className="relative h-44 w-full overflow-hidden border-b border-[#ff2a4b]/20 bg-[#09070c] group">
+                          <Image
+                            src={project.screenshots[0]}
+                            alt={project.title}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            className="object-cover object-top opacity-80 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-95"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#110f14] via-[#110f14]/45 to-transparent" />
+                          {project.featured && (
+                            <span className="absolute top-3 right-3 rounded border border-[#ffb000]/50 bg-[#08070a]/85 px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider text-[#ffb000]">
+                              ● LIVE DEPLOY
+                            </span>
+                          )}
                         </div>
-                        <div className="text-[10px] text-slate-500 truncate">
-                          {m.label}
+                      )}
+
+                      <div className="p-6 pb-4">
+                        <div className="mb-2 flex items-center justify-between gap-2 font-mono text-[11px] text-[#ff2a4b]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Layers className="h-3.5 w-3.5" />
+                            {project.category.toUpperCase()}
+                          </span>
+                          {!project.screenshots?.length && project.featured && (
+                            <span className="text-[#ffb000]">● LIVE DEPLOY</span>
+                          )}
+                        </div>
+
+                        <h3 className="font-display text-xl font-bold text-slate-100 leading-snug">
+                          {project.title}
+                        </h3>
+                        <p className="mt-1 font-mono text-[11px] text-slate-400">
+                          {project.subtitle}
+                        </p>
+
+                        <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                          {project.description}
+                        </p>
+
+                        {/* 3-Column Metrics HUD */}
+                        <div className="mt-4 grid grid-cols-3 gap-2 rounded-lg border border-[#ff2a4b]/20 bg-[#09080c]/90 p-2.5 text-center font-mono">
+                          {project.metrics.map((m, mIdx) => (
+                            <div key={mIdx} className="min-w-0">
+                              <div className="truncate text-xs font-bold text-[#ffb000]">
+                                {m.value}
+                              </div>
+                              <div className="truncate text-[9px] uppercase tracking-wider text-slate-400">
+                                {m.label}
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </div>
-                    ))}
+                    </div>
+
+                    <div className="p-6 pt-2">
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.tags.slice(0, 6).map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded border border-[#ff2a4b]/30 bg-[#ff2a4b]/10 px-2.5 py-0.5 font-mono text-[11px] text-slate-200"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                        {project.tags.length > 6 && (
+                          <span className="self-center px-1.5 font-mono text-[10px] text-slate-400">
+                            +{project.tags.length - 6}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4">
+                        <div className="flex flex-wrap items-center gap-4">
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1.5 font-mono text-xs text-slate-300 transition-colors hover:text-[#ffb000]"
+                          >
+                            <GithubIcon className="h-4 w-4" />
+                            SOURCE_CODE
+                          </a>
+                          {project.liveUrl && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 font-mono text-xs text-[#ff2a4b] transition-colors hover:text-[#ffb000]"
+                            >
+                              <ExternalLink className="h-4 w-4" />
+                              LIVE_DEPLOY
+                            </a>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setActiveProjectForModal(project)}
+                          className="inline-flex items-center gap-1.5 rounded border border-[#ff2a4b]/35 bg-[#ff2a4b]/10 px-2.5 py-1 font-mono text-[11px] text-slate-200 transition-colors hover:border-[#ffb000] hover:text-[#ffb000]"
+                        >
+                          <Layers className="h-3 w-3 text-[#ff2a4b]" />
+                          ARCHITECTURE
+                        </button>
+                      </div>
+                    </div>
                   </div>
+                </CyberWindow>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
+      </motion.div>
 
-                  {/* Tech stack badges */}
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    {project.tags.slice(0, 5).map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-2 py-0.5 text-[11px] font-mono rounded bg-slate-100 text-slate-700 border border-slate-200"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {project.tags.length > 5 && (
-                      <span className="px-1.5 py-0.5 text-[10px] font-mono text-slate-500 self-center">
-                        +{project.tags.length - 5}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Card Footer Actions */}
-              <div className="p-6 pt-0 space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setActiveProjectForModal(project)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold transition-colors"
-                  >
-                    <Layers className="w-3.5 h-3.5 text-slate-600" />
-                    <span>System Architecture</span>
-                  </button>
-
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 transition-colors"
-                    title="GitHub Repository"
-                  >
-                    <GithubIcon className="w-4 h-4" />
-                  </a>
-                </div>
-
-                {project.liveUrl && (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold tracking-wide transition-colors"
-                  >
-                    <span>Open Live Application</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                )}
-              </div>
-
-            </div>
-          ))}
-        </div>
-
-      </div>
-
-      {/* Architecture Deep Dive Modal */}
       {activeProjectForModal && (
         <ArchitectureModal
           project={activeProjectForModal}

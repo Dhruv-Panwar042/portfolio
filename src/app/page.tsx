@@ -8,10 +8,11 @@ import SkillsSection from "@/components/SkillsSection";
 import EducationSection from "@/components/EducationSection";
 import ContactSection from "@/components/ContactSection";
 import Footer from "@/components/Footer";
+import CyberDock from "@/components/CyberDock";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#f8fafc] text-slate-900 flex flex-col selection:bg-slate-900 selection:text-white">
+    <main className="min-h-screen text-slate-100 flex flex-col relative z-10 pb-24">
       <Navbar />
       <Hero />
       <StatsBar />
@@ -22,6 +23,7 @@ export default function Home() {
       <EducationSection />
       <ContactSection />
       <Footer />
+      <CyberDock />
     </main>
   );
 }

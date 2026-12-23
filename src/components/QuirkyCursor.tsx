@@ -1,171 +1,174 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-interface Sparkle {
+interface PulseRing {
   id: number;
   x: number;
   y: number;
-  size: number;
-  color: string;
-  rotation: number;
+}
+
+function subscribePointerFine(callback: () => void) {
+  const mq = window.matchMedia("(pointer: fine)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getPointerFineSnapshot() {
+  return window.matchMedia("(pointer: fine)").matches;
+}
+
+function getPointerFineServerSnapshot() {
+  return false;
 }
 
 export default function QuirkyCursor() {
-  const [mousePos, setMousePos] = useState({ x: -100, y: -100 });
-  const [trailPos, setTrailPos] = useState({ x: -100, y: -100 });
-  const [isHoveringInteractive, setIsHoveringInteractive] = useState(false);
-  const [hoverType, setHoverType] = useState<"link" | "button" | "card" | "code" | null>(null);
-  const [isMouseDown, setIsMouseDown] = useState(false);
-  const [sparkles, setSparkles] = useState<Sparkle[]>([]);
-  const [isVisible, setIsVisible] = useState(false);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
 
-  const requestRef = useRef<number | null>(null);
-  const targetPos = useRef({ x: -100, y: -100 });
-  const currentTrail = useRef({ x: -100, y: -100 });
+  const isPointerFine = useSyncExternalStore(
+    subscribePointerFine,
+    getPointerFineSnapshot,
+    getPointerFineServerSnapshot
+  );
+
+  const [isPointerInside, setIsPointerInside] = useState(true);
+  const [hoverType, setHoverType] = useState<"link" | "button" | "drag" | "card" | null>(null);
+  const [isMouseDown, setIsMouseDown] = useState(false);
+  const [pulses, setPulses] = useState<PulseRing[]>([]);
+
+  const target = useRef({ x: -100, y: -100 });
+  const trail = useRef({ x: -100, y: -100 });
 
   useEffect(() => {
-    // Only run on devices with a mouse (fine pointer)
-    const isPointerFine = window.matchMedia("(pointer: fine)").matches;
     if (!isPointerFine) return;
 
-    setIsVisible(true);
-
     const handleMouseMove = (e: MouseEvent) => {
-      targetPos.current = { x: e.clientX, y: e.clientY };
-      setMousePos({ x: e.clientX, y: e.clientY });
+      target.current.x = e.clientX;
+      target.current.y = e.clientY;
 
-      // Check what is currently hovered
-      const target = e.target as HTMLElement | null;
-      if (target) {
-        const interactiveEl = target.closest("a, button, input, textarea, [role='button'], .interactive-hover");
-        if (interactiveEl) {
-          setIsHoveringInteractive(true);
-          if (interactiveEl.tagName === "A") setHoverType("link");
-          else if (interactiveEl.tagName === "BUTTON") setHoverType("button");
-          else if (interactiveEl.classList.contains("code-block")) setHoverType("code");
-          else setHoverType("card");
-        } else {
-          setIsHoveringInteractive(false);
-          setHoverType(null);
-        }
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+      }
+      if (glowRef.current) {
+        glowRef.current.style.background = `radial-gradient(540px circle at ${e.clientX}px ${e.clientY}px, rgba(255, 42, 75, 0.1), transparent 70%)`;
+      }
+
+      const el = (e.target as HTMLElement | null)?.closest(
+        "[data-cursor='drag'], a, button, input, textarea, [role='button'], .interactive-hover"
+      );
+
+      if (el) {
+        if (el.getAttribute("data-cursor") === "drag") setHoverType("drag");
+        else if (el.tagName === "A") setHoverType("link");
+        else if (el.tagName === "BUTTON") setHoverType("button");
+        else setHoverType("card");
+      } else {
+        setHoverType(null);
       }
     };
 
     const handleMouseDown = (e: MouseEvent) => {
       setIsMouseDown(true);
-
-      // Spawn quirky sparkles on click (subtle professional palette)
-      const colors = ["#0f172a", "#334155", "#059669", "#d97706", "#64748b"];
-      const newSparkles: Sparkle[] = Array.from({ length: 6 }).map((_, i) => ({
-        id: Date.now() + i,
-        x: e.clientX + (Math.random() - 0.5) * 36,
-        y: e.clientY + (Math.random() - 0.5) * 36,
-        size: Math.floor(Math.random() * 6) + 4,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        rotation: Math.random() * 360,
-      }));
-
-      setSparkles((prev) => [...prev.slice(-12), ...newSparkles]);
+      const id = Date.now() + Math.random();
+      setPulses((prev) => [...prev.slice(-4), { id, x: e.clientX, y: e.clientY }]);
       setTimeout(() => {
-        setSparkles((prev) => prev.filter((s) => !newSparkles.some((ns) => ns.id === s.id)));
-      }, 650);
+        setPulses((prev) => prev.filter((p) => p.id !== id));
+      }, 520);
     };
 
     const handleMouseUp = () => setIsMouseDown(false);
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
+    const handleLeave = () => setIsPointerInside(false);
+    const handleEnter = () => setIsPointerInside(true);
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mouseup", handleMouseUp);
-    document.addEventListener("mouseleave", handleMouseLeave);
-    document.addEventListener("mouseenter", handleMouseEnter);
+    document.addEventListener("mouseleave", handleLeave);
+    document.addEventListener("mouseenter", handleEnter);
 
-    // Smooth animation loop for the lagging ring
+    let rafId = 0;
     const animate = () => {
-      const ease = 0.18;
-      currentTrail.current.x += (targetPos.current.x - currentTrail.current.x) * ease;
-      currentTrail.current.y += (targetPos.current.y - currentTrail.current.y) * ease;
-      setTrailPos({ x: currentTrail.current.x, y: currentTrail.current.y });
+      trail.current.x += (target.current.x - trail.current.x) * 0.16;
+      trail.current.y += (target.current.y - trail.current.y) * 0.16;
 
-      requestRef.current = requestAnimationFrame(animate);
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${trail.current.x}px, ${trail.current.y}px, 0) translate(-50%, -50%)`;
+      }
+      rafId = requestAnimationFrame(animate);
     };
-
-    requestRef.current = requestAnimationFrame(animate);
+    rafId = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mousedown", handleMouseDown);
       window.removeEventListener("mouseup", handleMouseUp);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      document.removeEventListener("mouseenter", handleMouseEnter);
-      if (requestRef.current) cancelAnimationFrame(requestRef.current);
+      document.removeEventListener("mouseleave", handleLeave);
+      document.removeEventListener("mouseenter", handleEnter);
+      cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [isPointerFine]);
 
-  if (!isVisible) return null;
+  if (!isPointerFine || !isPointerInside) return null;
+
+  const isHovering = hoverType !== null;
 
   return (
     <>
-      {/* Background ambient spotlight that follows the cursor */}
+      {/* Ambient Crimson Spotlight */}
       <div
+        ref={glowRef}
         className="pointer-events-none fixed inset-0 z-0 transition-opacity duration-300"
-        style={{
-          background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, rgba(148, 163, 184, 0.08), transparent 75%)`,
-        }}
       />
 
-      {/* Quirky Click Sparkles */}
-      {sparkles.map((sparkle) => (
+      {/* Tactical Sonar Click Rings */}
+      {pulses.map((p) => (
         <div
-          key={sparkle.id}
-          className="pointer-events-none fixed z-50 animate-ping"
-          style={{
-            left: `${sparkle.x}px`,
-            top: `${sparkle.y}px`,
-            width: `${sparkle.size}px`,
-            height: `${sparkle.size}px`,
-            backgroundColor: sparkle.color,
-            borderRadius: "50%",
-            transform: `translate(-50%, -50%) rotate(${sparkle.rotation}deg)`,
-            transition: "all 0.5s ease-out",
-          }}
+          key={p.id}
+          className="pointer-events-none fixed z-50 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#ffb000] animate-ping"
+          style={{ left: p.x, top: p.y }}
         />
       ))}
 
-      {/* Main Cursor Core Dot */}
+      {/* Core Laser Dot */}
       <div
-        className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-75"
+        ref={dotRef}
+        className="pointer-events-none fixed left-0 top-0 z-50 rounded-full transition-[width,height,background-color] duration-150"
         style={{
-          left: `${mousePos.x}px`,
-          top: `${mousePos.y}px`,
-          width: isHoveringInteractive ? "8px" : "6px",
-          height: isHoveringInteractive ? "8px" : "6px",
-          backgroundColor: "#0f172a",
-          transform: `translate(-50%, -50%) scale(${isMouseDown ? 0.6 : 1})`,
+          width: isMouseDown ? "5px" : isHovering ? "8px" : "6px",
+          height: isMouseDown ? "5px" : isHovering ? "8px" : "6px",
+          backgroundColor: isHovering ? "#ffb000" : "#ff2a4b",
+          boxShadow: isHovering
+            ? "0 0 12px #ffb000"
+            : "0 0 10px rgba(255, 42, 75, 0.9)",
         }}
       />
 
-      {/* Lagging Spring Outer Ring / Morphing Aura */}
+      {/* Lagging HUD Lock-On Reticle */}
       <div
-        className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-300 ease-out flex items-center justify-center font-mono text-[9px] font-bold text-slate-800"
+        ref={ringRef}
+        className="pointer-events-none fixed left-0 top-0 z-50 flex items-center justify-center font-mono text-[10px] font-bold transition-[width,height,border-color,background-color,border-radius] duration-200 ease-out"
         style={{
-          left: `${trailPos.x}px`,
-          top: `${trailPos.y}px`,
-          width: isHoveringInteractive ? (isMouseDown ? "40px" : "46px") : "26px",
-          height: isHoveringInteractive ? (isMouseDown ? "40px" : "46px") : "26px",
-          border: isHoveringInteractive
-            ? "1.5px solid rgba(15, 23, 42, 0.6)"
-            : "1px dashed rgba(148, 163, 184, 0.5)",
-          backgroundColor: isHoveringInteractive ? "rgba(241, 245, 249, 0.5)" : "transparent",
-          backdropFilter: isHoveringInteractive ? "blur(1px)" : "none",
-          transform: `translate(-50%, -50%) rotate(${isHoveringInteractive ? "45deg" : "0deg"})`,
+          width: isHovering ? (isMouseDown ? "38px" : "46px") : "28px",
+          height: isHovering ? (isMouseDown ? "38px" : "46px") : "28px",
+          borderRadius: isHovering ? "8px" : "9999px",
+          border: isHovering
+            ? "1.5px solid rgba(255, 176, 0, 0.9)"
+            : "1px solid rgba(255, 42, 75, 0.45)",
+          backgroundColor: isHovering ? "rgba(255, 42, 75, 0.1)" : "transparent",
+          boxShadow: isHovering ? "0 0 18px rgba(255, 42, 75, 0.28)" : "none",
         }}
       >
-        {isHoveringInteractive && (
-          <span className="opacity-90 select-none animate-pulse">
-            {hoverType === "link" ? "↗" : hoverType === "button" ? "✦" : "•"}
+        {isHovering && (
+          <span className="text-[#ffb000] select-none">
+            {hoverType === "drag"
+              ? "✥"
+              : hoverType === "link"
+              ? "↗"
+              : hoverType === "button"
+              ? "+"
+              : "•"}
           </span>
         )}
       </div>
